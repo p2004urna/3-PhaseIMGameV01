@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mage of Electromagnetism - Divine Edition</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --obsidian: #0b0c10;
+            --slate: #1f2833;
+            --copper: #b87333;
+            --brass: #b5a642;
+            --aether-blue: #00f0ff;
+            --danger-red: #ff3333;
+            --safe-green: #33ff33;
+            --warn-yellow: #ffcc00;
+        }
+
+        body {
+            background-color: var(--obsidian);
+            color: #c5c6c7;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 320px 1fr 320px;
+            gap: 20px;
+            max-width: 1500px;
+            width: 100%;
+            background-color: var(--slate);
+            border: 2px solid var(--copper);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 0 40px rgba(0, 240, 255, 0.1);
+            position: relative;
+        }
+
+        h1 {
+            grid-column: 1 / -1;
+            text-align: center;
+            color: var(--brass);
+            text-transform: uppercase;
+            border-bottom: 2px solid var(--copper);
+            padding-bottom: 15px;
+            margin-top: 0;
+            letter-spacing: 4px;
+        }
+
+        .panel {
+            background-color: rgba(11, 12, 16, 0.9);
+            border: 1px solid var(--brass);
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: inset 0 0 15px black;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--aether-blue);
+            font-weight: bold;
+            font-size: 0.8rem;
+            letter-spacing: 1px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--aether-blue);
+            cursor: pointer;
+        }
+
+        .slider-value {
+            float: right;
+            color: #fff;
+            font-family: monospace;
+        }
+
+        .gauge {
+            border: 3px solid var(--copper);
+            border-radius: 50%;
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, var(--slate), var(--obsidian));
+            position: relative;
+            transition: border-color 0.3s;
+        }
+
+        .gauge-title {
+            font-size: 0.65rem;
+            color: var(--brass);
+            position: absolute;
+            top: 22px;
+            text-transform: uppercase;
+        }
+
+        .gauge-value {
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--aether-blue);
+            font-family: monospace;
+        }
+
+        .chart-area {
+            flex-grow: 1;
+            min-height: 400px;
+            padding: 10px;
+        }
+
+        .quest-log {
+            border-left: 5px solid var(--copper);
+            background: linear-gradient(90deg, rgba(184, 115, 51, 0.1), transparent);
+        }
+
+        .success-msg {
+            color: var(--safe-green);
+            font-weight: bold;
+            display: none;
+            margin-top: 10px;
+            text-transform: uppercase;
+            animation: glow 1.5s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 5px var(--safe-green);
+            }
+
+            to {
+                text-shadow: 0 0 20px var(--safe-green);
+            }
+        }
+
+        #winEffect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+            display: none;
+            box-shadow: inset 0 0 150px var(--aether-blue);
+            transition: opacity 0.5s;
+        }
+
+        button#castBtn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(to bottom, var(--copper), #5d3a1a);
+            border: 1px solid var(--brass);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            letter-spacing: 2px;
+            margin-top: 10px;
+        }
+
+        /* Divine Credits Styling */
+        .divine-credits {
+            grid-column: 1 / -1;
+            text-align: right;
+            font-size: 0.7rem;
+            color: var(--brass);
+            opacity: 0.7;
+            margin-top: 10px;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="winEffect"></div>
+    <div class="dashboard">
+        <h1>Mage of Electromagnetism</h1>
+        <div class="panel">
+            <h2>The Spells</h2>
+            <div style="margin-bottom:25px;">
+                <label>Aetheric Resonance (f) <span class="slider-value" id="fV">50 Hz</span></label>
+                <input type="range" id="fS" min="10" max="60" value="50" step="0.5">
+            </div>
+            <div style="margin-bottom:25px;">
+                <label>Magnetic Anchors (P) <span class="slider-value" id="pV">4</span></label>
+                <input type="range" id="pS" min="2" max="8" value="4" step="2">
+            </div>
+            <div style="margin-bottom:25px;">
+                <label>Realm Resistance (Tm) <span class="slider-value" id="lV">0 Nm</span></label>
+                <input type="range" id="lS" min="0" max="150" value="0">
+            </div>
+            <button id="castBtn">RELEASE AETHER</button>
+            <div id="hintText" style="margin-top:15px; font-size:0.8rem; color:var(--brass); text-align:center;"></div>
+        </div>
+        <div class="center-console">
+            <div class="panel chart-area"><canvas id="torqueChart"></canvas></div>
+            <div class="panel quest-log" id="questPanel">
+                <h2 id="qTitle">Quest 1: The Iron Portcullis</h2>
+                <div id="qText">"The city gates are sealed by a 100 Nm portcullis. Reach >100 Nm of starting torque to
+                    break the inertia!"</div>
+                <div id="successMsg" class="success-msg">✨ Level Up! Spell Successful! ✨</div>
+            </div>
+        </div>
+        <div class="panel">
+            <h2>Divinations</h2>
+            <div class="gauge"><span class="gauge-title">Target RPM</span><span class="gauge-value"
+                    id="targetVel">0</span></div>
+            <div class="gauge"><span class="gauge-title">Actual RPM</span><span class="gauge-value"
+                    id="actualVel">0</span></div>
+            <div class="gauge" id="slipC"><span class="gauge-title">Energy Waste</span><span class="gauge-value"
+                    id="slipVal">0%</span></div>
+        </div>
+
+        <div class="divine-credits">
+            Crafted by: The Almighty Lord, God Emperor Purnapriya Mandal
+        </div>
+    </div>
+
+    <script>
+        const V_ph = 400 / Math.sqrt(3), R1 = 1.5, X1 = 2.5, R2 = 1.0, X2 = 2.5;
+        let currentQuest = 1;
+        const fS = document.getElementById('fS'), pS = document.getElementById('pS'), lS = document.getElementById('lS');
+        const fV = document.getElementById('fV'), pV = document.getElementById('pV'), lV = document.getElementById('lV');
+        const nS_G = document.getElementById('targetVel'), nR_G = document.getElementById('actualVel'), s_G = document.getElementById('slipVal'), s_C = document.getElementById('slipC');
+
+        const ctx = document.getElementById('torqueChart').getContext('2d');
+        let torqueChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [], datasets: [
+                    { label: 'Torque Output', borderColor: '#00f0ff', data: [], borderWidth: 3, pointRadius: 0, fill: false },
+                    { label: 'Mechanical Load', borderColor: '#b87333', data: [], borderDash: [5, 5], borderWidth: 2, pointRadius: 0 }
+                ]
+            },
+            options: {
+                responsive: true, maintainAspectRatio: false, animation: false,
+                scales: {
+                    x: { ticks: { color: '#888' }, grid: { color: '#1f2833' }, title: { display: true, text: 'Speed (RPM)', color: '#b5a642' } },
+                    y: { beginAtZero: true, ticks: { color: '#888' }, grid: { color: '#1f2833' }, title: { display: true, text: 'Torque (Nm)', color: '#b5a642' } }
+                },
+                plugins: { legend: { labels: { color: '#c5c6c7' } } }
+            }
+        });
+
+        function update() {
+            const f = parseFloat(fS.value), P = parseFloat(pS.value), Tl = parseFloat(lS.value);
+            fV.innerText = f + " Hz"; pV.innerText = P; lV.innerText = Tl + " Nm";
+
+            const Ns = (120 * f) / P;
+            const ws = (2 * Math.PI * Ns) / 60;
+            const sm = R2 / Math.sqrt(R1 ** 2 + (X1 + X2) ** 2);
+
+            const getTorque = (s) => (s <= 0) ? 0 : (3 * V_ph ** 2 * (R2 / s)) / (ws * ((R1 + R2 / s) ** 2 + (X1 + X2) ** 2));
+            const Tmax = getTorque(sm), Tstart = getTorque(1);
+
+            // AUTO-SCALE Y AXIS
+            torqueChart.options.scales.y.max = Math.max(200, Math.ceil(Tmax / 50) * 50 + 50);
+
+            let labels = [], motorData = [], loadData = [], Nr = 0, currentS = 1;
+
+            // SELF-CORRECTING STALL LOGIC
+            let isStalled = Tl > Tmax || (Tl > Tstart);
+
+            for (let i = 0; i <= Ns; i += Ns / 50) {
+                let s_p = (Ns - i) / Ns || 0.0001;
+                let T = getTorque(s_p);
+                labels.push(Math.round(i)); motorData.push(T); loadData.push(Tl);
+                if (T >= Tl && s_p <= sm) { isStalled = false; currentS = s_p; Nr = i; }
+            }
+
+            torqueChart.data.labels = labels; torqueChart.data.datasets[0].data = motorData;
+            torqueChart.data.datasets[1].data = loadData; torqueChart.update('none');
+
+            nS_G.innerText = Math.round(Ns);
+            nR_G.innerText = isStalled ? "0" : Math.round(Nr);
+            nR_G.style.color = isStalled ? "var(--danger-red)" : "var(--aether-blue)";
+
+            const sPct = isStalled ? 100 : (currentS * 100);
+            s_G.innerText = sPct.toFixed(1) + "%";
+
+            const color = (isStalled || sPct > 15) ? "var(--danger-red)" : (sPct > 5 ? "var(--warn-yellow)" : "var(--safe-green)");
+            s_C.style.borderColor = color;
+            s_G.style.color = color;
+
+            document.getElementById('hintText').innerText = `Aetheric Start Potential: ${Math.round(Tstart)} Nm`;
+            window.lastPhysicsState = { Tstart, sPct, isStalled, Tl };
+        }
+
+        function checkQuest() {
+            const { Tstart, sPct, isStalled, Tl } = window.lastPhysicsState;
+            if (currentQuest === 1) {
+                if (Tstart > 100 && Tl >= 100 && !isStalled) {
+                    triggerWin("Quest 2: The Forge", "Maintain 40 Nm load with Energy Waste < 4%!");
+                } else alert("Gate stuck! Need >100 Nm Start Torque.");
+            } else if (currentQuest === 2) {
+                if (Tl >= 40 && sPct < 4 && !isStalled) triggerWin("Arch-Mage Rank", "Infrastructure restored!");
+                else alert("Inefficient Resonance!");
+            }
+        }
+
+        function triggerWin(title, text) {
+            const msg = document.getElementById('successMsg');
+            msg.style.display = 'block';
+            document.getElementById('winEffect').style.display = 'block';
+            setTimeout(() => {
+                document.getElementById('winEffect').style.display = 'none';
+                document.getElementById('qTitle').innerText = title;
+                document.getElementById('qText').innerText = text;
+                msg.style.display = 'none';
+                currentQuest++;
+            }, 3000);
+        }
+
+        [fS, pS, lS].forEach(s => s.addEventListener('input', update));
+        document.getElementById('castBtn').addEventListener('click', checkQuest);
+        update();
+    </script>
+</body>
+
+</html>
